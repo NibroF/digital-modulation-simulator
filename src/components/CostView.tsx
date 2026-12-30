@@ -59,9 +59,9 @@ export function CostView() {
   const maxScore = Math.max(...rows.map((r) => r.score), 1);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 lg:space-y-6">
       {/* Assumption Banner */}
-      <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-xs text-amber-950 leading-relaxed">
+      <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3.5 text-xs text-amber-950 leading-relaxed">
         <strong>Assumptions, not simulation results:</strong> The composite score
         and hardware complexity ratings (BPSK = 1, QPSK = 2, 8-PSK = 3, 16-PSK =
         4, 16-QAM = 5) are illustrative engineering assumptions for trade-off
@@ -70,8 +70,8 @@ export function CostView() {
       </div>
 
       {/* Controls */}
-      <section className="bg-white border border-slate-200 rounded-lg p-5 space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-4 pb-3 border-b border-slate-100">
+      <section className="dash-card p-5 space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-4 pb-3.5 border-b border-slate-100">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
               Cost & Trade-Off Analysis (Illustrative Score)
@@ -91,22 +91,24 @@ export function CostView() {
               setRbMbps(20);
               setAlpha(0.25);
             }}
-            className="text-xs font-medium text-blue-600 hover:text-blue-800 whitespace-nowrap"
+            className="text-xs font-semibold text-blue-600 hover:text-blue-800 whitespace-nowrap cursor-pointer"
           >
             Reset defaults
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Weights */}
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="text-xs font-semibold text-slate-800">
               Editable Cost Weights (Assumptions)
             </div>
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <label className="text-slate-600">w₁ — Power (linear Eb/N0)</label>
-                <span className="font-mono tabular-nums text-slate-900">
+                <label className="font-medium text-slate-700">
+                  w₁ — Power (linear Eb/N0)
+                </label>
+                <span className="font-mono font-semibold tabular-nums text-blue-700">
                   {w1.toFixed(1)}
                 </span>
               </div>
@@ -119,12 +121,17 @@ export function CostView() {
                 onChange={(e) => setW1(parseFloat(e.target.value))}
                 className="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer"
               />
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Higher values penalize power-hungry schemes.
+              </p>
             </div>
 
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <label className="text-slate-600">w₂ — Spectrum (MHz)</label>
-                <span className="font-mono tabular-nums text-slate-900">
+                <label className="font-medium text-slate-700">
+                  w₂ — Spectrum (MHz)
+                </label>
+                <span className="font-mono font-semibold tabular-nums text-emerald-700">
                   {w2.toFixed(1)}
                 </span>
               </div>
@@ -137,12 +144,17 @@ export function CostView() {
                 onChange={(e) => setW2(parseFloat(e.target.value))}
                 className="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer"
               />
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Higher values penalize wide bandwidth usage.
+              </p>
             </div>
 
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <label className="text-slate-600">w₃ — Complexity (1–5)</label>
-                <span className="font-mono tabular-nums text-slate-900">
+                <label className="font-medium text-slate-700">
+                  w₃ — Complexity (1–5)
+                </label>
+                <span className="font-mono font-semibold tabular-nums text-amber-700">
                   {w3.toFixed(1)}
                 </span>
               </div>
@@ -155,41 +167,51 @@ export function CostView() {
                 onChange={(e) => setW3(parseFloat(e.target.value))}
                 className="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer"
               />
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Higher values favor simpler transceiver hardware.
+              </p>
             </div>
           </div>
 
           {/* Link Parameters */}
-          <div className="space-y-3 md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 content-start">
+          <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 content-start">
             <div className="sm:col-span-3 text-xs font-semibold text-slate-800">
               Link Requirements
             </div>
             <div>
-              <label className="block text-xs text-slate-600 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5">
                 Target BER
               </label>
-              <div className="flex flex-wrap gap-1">
+              <div className="flex flex-wrap gap-1.5">
                 {BER_OPTIONS.map((o) => (
                   <button
                     key={o.value}
                     type="button"
                     onClick={() => setTargetBer(o.value)}
-                    className={`px-2 py-1.5 text-[11px] font-mono rounded border ${
+                    className={`px-2.5 py-1.5 text-[11px] font-mono rounded-md border min-h-[34px] cursor-pointer ${
                       targetBer === o.value
                         ? 'bg-blue-600 border-blue-600 text-white'
-                        : 'bg-slate-50 border-slate-200 text-slate-700'
+                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
                     {o.label}
                   </button>
                 ))}
               </div>
+              <p className="text-[11px] text-slate-500 mt-1">
+                Sets the required Eb/N0 solved for each scheme.
+              </p>
             </div>
 
             <div>
-              <label className="block text-xs text-slate-600 mb-1.5">
+              <label
+                htmlFor="cost-rb"
+                className="block text-xs font-medium text-slate-700 mb-1.5"
+              >
                 Bit rate Rb (Mbps)
               </label>
               <input
+                id="cost-rb"
                 type="number"
                 min={1}
                 max={500}
@@ -200,14 +222,17 @@ export function CostView() {
                   if (!Number.isNaN(v))
                     setRbMbps(Math.max(1, Math.min(500, v)));
                 }}
-                className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums border border-slate-200 rounded bg-slate-50"
+                className="w-full px-3 py-2 text-xs font-mono tabular-nums border border-slate-200 rounded-lg bg-slate-50"
               />
+              <p className="text-[11px] text-slate-500 mt-1">
+                Determines occupied channel bandwidth in MHz.
+              </p>
             </div>
 
             <div>
-              <label className="block text-xs text-slate-600 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5">
                 Roll-off α:{' '}
-                <span className="font-mono text-slate-900">
+                <span className="font-mono font-semibold text-slate-900">
                   {alpha.toFixed(2)}
                 </span>
               </label>
@@ -220,13 +245,16 @@ export function CostView() {
                 onChange={(e) => setAlpha(parseFloat(e.target.value))}
                 className="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer mt-2"
               />
+              <p className="text-[11px] text-slate-500 mt-1">
+                Excess pulse-shaping bandwidth factor (0 to 1).
+              </p>
             </div>
           </div>
         </div>
       </section>
 
       {/* Stacked Breakdown Chart */}
-      <section className="bg-white border border-slate-200 rounded-lg p-5">
+      <section className="dash-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
@@ -261,17 +289,17 @@ export function CostView() {
             return (
               <div
                 key={r.id}
-                className="grid grid-cols-[76px_1fr_110px] items-center gap-3"
+                className="grid grid-cols-[64px_1fr_68px] sm:grid-cols-[80px_1fr_92px] items-center gap-3"
               >
                 <div className="text-xs font-mono font-semibold text-slate-900">
                   {r.id}
                   {r.isLowest && (
                     <span className="block text-[10px] font-sans font-medium text-emerald-700">
-                      Lowest score
+                      Lowest
                     </span>
                   )}
                 </div>
-                <div className="h-7 bg-slate-100 rounded overflow-hidden flex">
+                <div className="h-7 bg-slate-100 rounded-md overflow-hidden flex">
                   {pW > 0 && (
                     <div
                       className="h-full bg-blue-600 transition-all duration-200"
@@ -304,40 +332,40 @@ export function CostView() {
       </section>
 
       {/* Breakdown Table */}
-      <section className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-100">
+      <section className="dash-card overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-100">
           <h3 className="text-sm font-semibold text-slate-900">
             Detailed Cost Table (Target BER = {formatRate(targetBer, 2)}, Rb ={' '}
             {rbMbps} Mbps, α = {alpha.toFixed(2)})
           </h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
+          <table className="w-full text-xs text-left whitespace-nowrap">
             <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
               <tr>
-                <th className="py-2.5 px-4 font-medium">Modulation</th>
-                <th className="py-2.5 px-4 font-medium text-right">
+                <th className="py-2.5 px-4 font-semibold">Modulation</th>
+                <th className="py-2.5 px-4 font-semibold text-right">
                   Req Eb/N0 (dB)
                 </th>
-                <th className="py-2.5 px-4 font-medium text-right">
+                <th className="py-2.5 px-4 font-semibold text-right">
                   Req Eb/N0 (lin)
                 </th>
-                <th className="py-2.5 px-4 font-medium text-right">
+                <th className="py-2.5 px-4 font-semibold text-right">
                   Bandwidth (MHz)
                 </th>
-                <th className="py-2.5 px-4 font-medium text-right">
+                <th className="py-2.5 px-4 font-semibold text-right">
                   Complexity (assumed)
                 </th>
-                <th className="py-2.5 px-4 font-medium text-right">
+                <th className="py-2.5 px-4 font-semibold text-right">
                   w₁ Power
                 </th>
-                <th className="py-2.5 px-4 font-medium text-right">
+                <th className="py-2.5 px-4 font-semibold text-right">
                   w₂ Spectrum
                 </th>
-                <th className="py-2.5 px-4 font-medium text-right">
+                <th className="py-2.5 px-4 font-semibold text-right">
                   w₃ Complex.
                 </th>
-                <th className="py-2.5 px-4 font-medium text-right">
+                <th className="py-2.5 px-4 font-semibold text-right">
                   Total Score
                 </th>
               </tr>
@@ -353,7 +381,7 @@ export function CostView() {
                   <td className="py-2.5 px-4 font-semibold text-slate-900">
                     {r.id}
                     {r.isLowest && (
-                      <span className="ml-2 font-sans text-[10px] font-medium text-emerald-700">
+                      <span className="ml-2 font-sans text-[10px] font-semibold text-emerald-700">
                         Best
                       </span>
                     )}

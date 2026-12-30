@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Play, Square, TrendingUp } from 'lucide-react';
+import { Play, TrendingUp } from 'lucide-react';
 import {
   MODULATIONS,
   formatBerWithBound,
@@ -18,6 +18,7 @@ import {
   convertSweepToOverlays,
   type SimPointOverlay,
 } from './BerSerChart';
+import { SimProgressBar } from './SimProgressBar';
 
 export function Group7View() {
   const [snrMode, setSnrMode] = useState<'ebn0' | 'esn0'>('ebn0');
@@ -71,7 +72,7 @@ export function Group7View() {
         ? targetDb
         : targetDb - 10 * Math.log10(MODULATIONS['16-PSK'].k);
 
-    setActivePhase('Simulating 8-PSK…');
+    setActivePhase('Simulating 8-PSK (1 of 2)…');
     const r8 = await worker.runSingle('8-PSK', targetEb8, targetBits, 1800);
     if (!r8) {
       setActivePhase(null);
@@ -79,7 +80,7 @@ export function Group7View() {
     }
     setRes8(r8);
 
-    setActivePhase('Simulating 16-PSK…');
+    setActivePhase('Simulating 16-PSK (2 of 2)…');
     const r16 = await worker.runSingle('16-PSK', targetEb16, targetBits, 1800);
     if (r16) setRes16(r16);
     setActivePhase(null);
@@ -90,7 +91,7 @@ export function Group7View() {
     setSweep8([]);
     setSweep16([]);
 
-    setActivePhase('Sweeping 8-PSK (0–20 dB)…');
+    setActivePhase('Sweeping 8-PSK 0–20 dB (1 of 2)…');
     const s8 = await worker.runSweep(
       '8-PSK',
       snrMode,
@@ -105,7 +106,7 @@ export function Group7View() {
     }
     setSweep8(s8.points);
 
-    setActivePhase('Sweeping 16-PSK (0–20 dB)…');
+    setActivePhase('Sweeping 16-PSK 0–20 dB (2 of 2)…');
     const s16 = await worker.runSweep(
       '16-PSK',
       snrMode,
@@ -149,60 +150,67 @@ export function Group7View() {
     : null;
 
   return (
-    <div className="space-y-6">
-      {/* Header & Controls Bar */}
-      <section className="bg-white border border-slate-200 rounded-lg p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
+    <div className="space-y-5 lg:space-y-6">
+      {/* Header & Controls Card */}
+      <section className="dash-card p-5 space-y-5">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div className="min-w-0">
             <h2 className="text-lg font-semibold text-slate-900">
               Group 7 Focus: 8-PSK vs 16-PSK Noise Sensitivity
             </h2>
             <p className="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
               Both schemes place all symbols on the unit circle (Es = 1). Doubling M
               from 8 to 16 halves the angular sector from 45° to 22.5° and shrinks
-              minimum Euclidean distance d_min from 0.7654 to 0.3902—making 16-PSK
-              nearly twice as sensitive to Gaussian phase noise.
+              minimum Euclidean distance d_min from 0.7654 to 0.3902.
             </p>
           </div>
 
-          {/* Equal Eb/N0 vs Equal Es/N0 toggle */}
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg shrink-0">
-            <button
-              type="button"
-              onClick={() => handleModeToggle('ebn0')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                snrMode === 'ebn0'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Equal Eb/N0
-            </button>
-            <button
-              type="button"
-              onClick={() => handleModeToggle('esn0')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                snrMode === 'esn0'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Equal Es/N0
-            </button>
+          <div className="shrink-0">
+            <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => handleModeToggle('ebn0')}
+                className={`flex-1 sm:flex-none px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap min-h-[36px] cursor-pointer ${
+                  snrMode === 'ebn0'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Equal Eb/N0
+              </button>
+              <button
+                type="button"
+                onClick={() => handleModeToggle('esn0')}
+                className={`flex-1 sm:flex-none px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap min-h-[36px] cursor-pointer ${
+                  snrMode === 'esn0'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Equal Es/N0
+              </button>
+            </div>
+            <p className="text-[11px] text-slate-500 mt-1.5 max-w-[260px]">
+              Switch between equal energy per bit or equal energy per symbol.
+            </p>
           </div>
         </div>
 
-        <div className="mt-5 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-[1fr_200px_auto] gap-4 items-end">
+        <div className="pt-4 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-[1fr_200px_auto] gap-4 lg:gap-5 items-start">
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-medium text-slate-700">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label
+                htmlFor="g7-snr-range"
+                className="text-xs font-semibold text-slate-800"
+              >
                 Shared {snrMode === 'ebn0' ? 'Eb/N0' : 'Es/N0'} (0 to 20 dB)
               </label>
-              <span className="text-xs font-mono font-semibold tabular-nums text-slate-900">
+              <span className="text-xs font-mono font-semibold tabular-nums text-blue-700 bg-blue-50 px-2 py-0.5 rounded">
                 {snrDb.toFixed(1)} dB
               </span>
             </div>
             <input
+              id="g7-snr-range"
               type="range"
               min={0}
               max={20}
@@ -211,19 +219,24 @@ export function Group7View() {
               onChange={(e) => setSnrDb(parseFloat(e.target.value))}
               className="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+            <div className="flex flex-wrap justify-between gap-2 text-[10px] font-mono text-slate-500 mt-1.5">
               <span>0 dB</span>
               <span>
-                8-PSK Eb/N0: {eb8.toFixed(2)} dB · 16-PSK Eb/N0: {eb16.toFixed(2)} dB
+                8-PSK Eb/N0: {eb8.toFixed(2)} dB · 16-PSK Eb/N0:{' '}
+                {eb16.toFixed(2)} dB
               </span>
               <span>20 dB</span>
             </div>
+            <p className="text-[11px] text-slate-500 mt-1">
+              Controls the SNR used for both noisy constellations and the chart
+              marker.
+            </p>
           </div>
 
           <div>
             <label
               htmlFor="g7-bits"
-              className="block text-xs font-medium text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-slate-800 mb-1.5"
             >
               Bits per scheme
             </label>
@@ -239,29 +252,20 @@ export function Group7View() {
                 if (!Number.isNaN(v))
                   setBitsPerMod(Math.max(10_000, Math.min(5_000_000, v)));
               }}
-              className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums border border-slate-200 rounded bg-slate-50 text-slate-900"
+              className="w-full px-3 py-2 text-xs font-mono tabular-nums border border-slate-200 rounded-lg bg-slate-50 text-slate-900"
             />
+            <p className="text-[11px] text-slate-500 mt-1">
+              Number of random bits simulated for each PSK scheme (up to 5M).
+            </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            {worker.running ? (
-              <button
-                type="button"
-                onClick={() => {
-                  worker.cancel();
-                  setActivePhase(null);
-                }}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 whitespace-nowrap"
-              >
-                <Square className="w-3.5 h-3.5" />
-                Stop ({activePhase ?? 'running'})
-              </button>
-            ) : (
+          <div className="flex flex-wrap items-center gap-2 lg:pt-6">
+            {!worker.running && (
               <>
                 <button
                   type="button"
                   onClick={() => void runSideBySide()}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-md bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap min-h-[40px] cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5" />
                   Run Both
@@ -269,7 +273,7 @@ export function Group7View() {
                 <button
                   type="button"
                   onClick={() => void runDualSweep()}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap min-h-[40px] cursor-pointer"
                 >
                   <TrendingUp className="w-3.5 h-3.5" />
                   Sweep 0–20 dB
@@ -278,10 +282,21 @@ export function Group7View() {
             )}
           </div>
         </div>
+
+        {worker.running && (
+          <SimProgressBar
+            label={activePhase ?? 'Running Group 7 simulation…'}
+            progress={worker.progress}
+            onCancel={() => {
+              worker.cancel();
+              setActivePhase(null);
+            }}
+          />
+        )}
       </section>
 
-      {/* Side-by-side Constellations with Decision Boundaries and Errors in Red */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {/* Side-by-side Constellations */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5">
         <div className="space-y-3">
           <ConstellationCanvas
             modId="8-PSK"
@@ -296,12 +311,12 @@ export function Group7View() {
               3
             )}`}
           />
-          <div className="bg-white border border-slate-200 rounded-lg px-4 py-3 grid grid-cols-3 gap-3 text-xs font-mono tabular-nums">
+          <div className="dash-card px-4 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono tabular-nums">
             <div>
               <div className="text-[11px] font-sans text-slate-500">
                 Measured BER
               </div>
-              <div className="font-semibold text-slate-900 mt-0.5">
+              <div className="font-semibold text-slate-900 mt-0.5 break-words">
                 {ber8
                   ? ber8.isZero
                     ? `no err (<${formatRate(ber8.upperBound, 2)})`
@@ -309,14 +324,14 @@ export function Group7View() {
                   : '—'}
               </div>
               <div className="text-[10px] text-slate-400">
-                th: {formatRate(theory8.ber)}
+                theory: {formatRate(theory8.ber)}
               </div>
             </div>
             <div>
               <div className="text-[11px] font-sans text-slate-500">
                 Measured SER
               </div>
-              <div className="font-semibold text-slate-900 mt-0.5">
+              <div className="font-semibold text-slate-900 mt-0.5 break-words">
                 {ser8
                   ? ser8.isZero
                     ? `no err (<${formatRate(ser8.upperBound, 2)})`
@@ -324,7 +339,7 @@ export function Group7View() {
                   : '—'}
               </div>
               <div className="text-[10px] text-slate-400">
-                th: {formatRate(theory8.ser)}
+                theory: {formatRate(theory8.ser)}
               </div>
             </div>
             <div>
@@ -355,12 +370,12 @@ export function Group7View() {
               3
             )}`}
           />
-          <div className="bg-white border border-slate-200 rounded-lg px-4 py-3 grid grid-cols-3 gap-3 text-xs font-mono tabular-nums">
+          <div className="dash-card px-4 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono tabular-nums">
             <div>
               <div className="text-[11px] font-sans text-slate-500">
                 Measured BER
               </div>
-              <div className="font-semibold text-slate-900 mt-0.5">
+              <div className="font-semibold text-slate-900 mt-0.5 break-words">
                 {ber16
                   ? ber16.isZero
                     ? `no err (<${formatRate(ber16.upperBound, 2)})`
@@ -368,14 +383,14 @@ export function Group7View() {
                   : '—'}
               </div>
               <div className="text-[10px] text-slate-400">
-                th: {formatRate(theory16.ber)}
+                theory: {formatRate(theory16.ber)}
               </div>
             </div>
             <div>
               <div className="text-[11px] font-sans text-slate-500">
                 Measured SER
               </div>
-              <div className="font-semibold text-slate-900 mt-0.5">
+              <div className="font-semibold text-slate-900 mt-0.5 break-words">
                 {ser16
                   ? ser16.isZero
                     ? `no err (<${formatRate(ser16.upperBound, 2)})`
@@ -383,7 +398,7 @@ export function Group7View() {
                   : '—'}
               </div>
               <div className="text-[10px] text-slate-400">
-                th: {formatRate(theory16.ser)}
+                theory: {formatRate(theory16.ser)}
               </div>
             </div>
             <div>
@@ -401,8 +416,8 @@ export function Group7View() {
         </div>
       </section>
 
-      {/* Explanation of Equal Eb/N0 vs Equal Es/N0 */}
-      <div className="bg-slate-100/80 border border-slate-200 rounded-lg px-4 py-3 text-xs text-slate-700 leading-relaxed">
+      {/* Explanation Card */}
+      <div className="dash-card px-5 py-3.5 text-xs text-slate-700 leading-relaxed bg-slate-50/70">
         {snrMode === 'ebn0' ? (
           <>
             <strong className="text-slate-900">Equal Eb/N0 mode:</strong> Both
@@ -425,7 +440,7 @@ export function Group7View() {
       </div>
 
       {/* 0 to 20 dB BER and SER Curves */}
-      <section className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      <section className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5">
         <BerSerChart
           modIds={['8-PSK', '16-PSK']}
           mode={snrMode}

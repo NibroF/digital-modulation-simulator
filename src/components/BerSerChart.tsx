@@ -37,6 +37,31 @@ interface BerSerChartProps {
   subtitle?: string;
 }
 
+const SUPERSCRIPTS: Record<string, string> = {
+  '-': '⁻',
+  '0': '⁰',
+  '1': '¹',
+  '2': '²',
+  '3': '³',
+  '4': '⁴',
+  '5': '⁵',
+  '6': '⁶',
+  '7': '⁷',
+  '8': '⁸',
+  '9': '⁹',
+};
+
+function formatPow10(exp: number): string {
+  if (exp === 0) return '1';
+  return (
+    '10' +
+    String(exp)
+      .split('')
+      .map((ch) => SUPERSCRIPTS[ch] ?? ch)
+      .join('')
+  );
+}
+
 export function convertSweepToOverlays(
   modId: ModulationId,
   points: SweepPointResult[]
@@ -69,17 +94,17 @@ export function BerSerChart({
   activeXDb,
   targetBer,
   simPoints = [],
-  height = 330,
+  height = 340,
   title,
   subtitle,
 }: BerSerChartProps) {
   const [hoverXDb, setHoverXDb] = useState<number | null>(null);
 
-  const width = 720;
-  const padL = 62;
-  const padR = 24;
-  const padT = 20;
-  const padB = 46;
+  const width = 760;
+  const padL = 68;
+  const padR = 26;
+  const padT = 22;
+  const padB = 50;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
@@ -140,18 +165,22 @@ export function BerSerChart({
   const xLabel = mode === 'ebn0' ? 'Eb/N0 (dB)' : 'Es/N0 (dB)';
 
   return (
-    <div className="bg-white border border-slate-200 rounded-lg p-4">
+    <div className="dash-card p-4 sm:p-5">
       {(title || subtitle) && (
         <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
-          <div>
+          <div className="min-w-0">
             {title && (
-              <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+              <h3 className="text-sm font-semibold text-slate-900 leading-snug">
+                {title}
+              </h3>
             )}
             {subtitle && (
-              <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+              <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                {subtitle}
+              </p>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
             {showBer && (
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-4 border-t-2 border-slate-700 inline-block" />
@@ -174,12 +203,14 @@ export function BerSerChart({
         </div>
       )}
 
-      <div className="relative w-full">
+      <div className="relative w-full overflow-hidden">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto block cursor-crosshair select-none"
           onMouseMove={handleMouseMove}
           onMouseLeave={() => setHoverXDb(null)}
+          role="img"
+          aria-label={title ?? `BER and SER curve vs ${xLabel}`}
         >
           {/* Plot background */}
           <rect
@@ -187,8 +218,8 @@ export function BerSerChart({
             y={padT}
             width={plotW}
             height={plotH}
-            fill="#fcfdff"
-            stroke="#e2e8f0"
+            fill="#f8fafc"
+            stroke="#cbd5e1"
             strokeWidth={1}
           />
 
@@ -202,17 +233,17 @@ export function BerSerChart({
                   y1={y}
                   x2={width - padR}
                   y2={y}
-                  stroke={exp === yMinExp || exp === 0 ? '#e2e8f0' : '#f1f5f9'}
+                  stroke={exp === yMinExp || exp === 0 ? '#cbd5e1' : '#e2e8f0'}
                   strokeWidth={1}
                 />
                 <text
-                  x={padL - 8}
+                  x={padL - 10}
                   y={y + 4}
                   textAnchor="end"
-                  className="fill-slate-500 font-mono"
-                  fontSize={10.5}
+                  className="fill-slate-600 font-mono"
+                  fontSize={12}
                 >
-                  {exp === 0 ? '1' : `10^${exp}`}
+                  {formatPow10(exp)}
                 </text>
               </g>
             );
@@ -228,15 +259,15 @@ export function BerSerChart({
                   y1={padT}
                   x2={x}
                   y2={padT + plotH}
-                  stroke="#f1f5f9"
+                  stroke="#e2e8f0"
                   strokeWidth={1}
                 />
                 <text
                   x={x}
-                  y={padT + plotH + 17}
+                  y={padT + plotH + 20}
                   textAnchor="middle"
-                  className="fill-slate-500 font-mono"
-                  fontSize={10.5}
+                  className="fill-slate-600 font-mono"
+                  fontSize={12}
                 >
                   {db}
                 </text>
@@ -255,15 +286,16 @@ export function BerSerChart({
                   x2={width - padR}
                   y2={toY(targetBer)}
                   stroke="#dc2626"
-                  strokeWidth={1.25}
+                  strokeWidth={1.5}
                   strokeDasharray="6 4"
                 />
                 <text
-                  x={width - padR - 4}
-                  y={toY(targetBer) - 5}
+                  x={width - padR - 6}
+                  y={toY(targetBer) - 6}
                   textAnchor="end"
                   className="fill-red-700 font-mono"
-                  fontSize={10}
+                  fontSize={11}
+                  fontWeight={600}
                 >
                   Target BER = {formatRate(targetBer)}
                 </text>
@@ -281,16 +313,33 @@ export function BerSerChart({
                   x2={toX(activeXDb)}
                   y2={padT + plotH}
                   stroke="#0f172a"
-                  strokeWidth={1}
-                  strokeDasharray="3 3"
-                  opacity={0.55}
+                  strokeWidth={1.25}
+                  strokeDasharray="4 3"
+                  opacity={0.65}
+                />
+                <rect
+                  x={
+                    activeXDb > xMax - 3
+                      ? toX(activeXDb) - 56
+                      : toX(activeXDb) + 4
+                  }
+                  y={padT + 5}
+                  width={52}
+                  height={18}
+                  rx={4}
+                  fill="#0f172a"
                 />
                 <text
-                  x={Math.min(width - padR - 4, Math.max(padL + 4, toX(activeXDb) + 4))}
-                  y={padT + 12}
-                  textAnchor={activeXDb > xMax - 3 ? 'end' : 'start'}
-                  className="fill-slate-700 font-mono"
-                  fontSize={9.5}
+                  x={
+                    activeXDb > xMax - 3
+                      ? toX(activeXDb) - 30
+                      : toX(activeXDb) + 30
+                  }
+                  y={padT + 17.5}
+                  textAnchor="middle"
+                  className="fill-white font-mono"
+                  fontSize={10}
+                  fontWeight={600}
                 >
                   {activeXDb.toFixed(1)} dB
                 </text>
@@ -305,9 +354,9 @@ export function BerSerChart({
                   d={c.serPath}
                   fill="none"
                   stroke={c.color}
-                  strokeWidth={1.75}
-                  strokeDasharray="5 4"
-                  opacity={0.8}
+                  strokeWidth={1.9}
+                  strokeDasharray="6 4"
+                  opacity={0.85}
                 />
               )}
               {showBer && c.berPath && (
@@ -315,7 +364,7 @@ export function BerSerChart({
                   d={c.berPath}
                   fill="none"
                   stroke={c.color}
-                  strokeWidth={2.2}
+                  strokeWidth={2.4}
                 />
               )}
             </g>
@@ -331,40 +380,40 @@ export function BerSerChart({
                 {showBer && pt.ber >= Math.pow(10, yMinExp - 0.1) && (
                   pt.isZeroBer ? (
                     <polygon
-                      points={`${x},${toY(pt.ber) + 4.5} ${x - 4.5},${toY(pt.ber) - 3.5} ${x + 4.5},${toY(pt.ber) - 3.5}`}
+                      points={`${x},${toY(pt.ber) + 5} ${x - 5},${toY(pt.ber) - 4} ${x + 5},${toY(pt.ber) - 4}`}
                       fill="#ffffff"
                       stroke={color}
-                      strokeWidth={1.8}
+                      strokeWidth={2}
                     />
                   ) : (
                     <circle
                       cx={x}
                       cy={toY(pt.ber)}
-                      r={3.8}
+                      r={4.2}
                       fill={color}
                       stroke="#ffffff"
-                      strokeWidth={1.2}
+                      strokeWidth={1.4}
                     />
                   )
                 )}
                 {showSer && pt.ser >= Math.pow(10, yMinExp - 0.1) && (
                   pt.isZeroSer ? (
                     <polygon
-                      points={`${x},${toY(pt.ser) + 4} ${x - 4},${toY(pt.ser) - 3} ${x + 4},${toY(pt.ser) - 3}`}
+                      points={`${x},${toY(pt.ser) + 4.5} ${x - 4.5},${toY(pt.ser) - 3.5} ${x + 4.5},${toY(pt.ser) - 3.5}`}
                       fill="#ffffff"
                       stroke={color}
-                      strokeWidth={1.5}
+                      strokeWidth={1.7}
                       strokeDasharray="2 1"
                     />
                   ) : (
                     <rect
-                      x={x - 3.2}
-                      y={toY(pt.ser) - 3.2}
-                      width={6.4}
-                      height={6.4}
+                      x={x - 3.5}
+                      y={toY(pt.ser) - 3.5}
+                      width={7}
+                      height={7}
                       fill="#ffffff"
                       stroke={color}
-                      strokeWidth={1.7}
+                      strokeWidth={1.8}
                     />
                   )
                 )}
@@ -379,7 +428,7 @@ export function BerSerChart({
               y1={padT}
               x2={toX(hoverXDb)}
               y2={padT + plotH}
-              stroke="#64748b"
+              stroke="#475569"
               strokeWidth={1}
               strokeDasharray="2 2"
             />
@@ -390,36 +439,30 @@ export function BerSerChart({
             x={padL + plotW / 2}
             y={height - 10}
             textAnchor="middle"
-            className="fill-slate-700 font-medium"
-            fontSize={12}
+            className="fill-slate-800 font-semibold"
+            fontSize={13}
           >
             {xLabel}
           </text>
           <text
-            x={16}
+            x={18}
             y={padT + plotH / 2}
             textAnchor="middle"
-            transform={`rotate(-90 16 ${padT + plotH / 2})`}
-            className="fill-slate-700 font-medium"
-            fontSize={12}
+            transform={`rotate(-90 18 ${padT + plotH / 2})`}
+            className="fill-slate-800 font-semibold"
+            fontSize={13}
           >
             Error Probability (log scale)
           </text>
         </svg>
 
-        {/* Crosshair tooltip readout */}
+        {/* Smart-clamped hover readout (never overflows container on phone/laptop) */}
         {hoverXDb !== null && (
           <div
-            className="absolute top-2 pointer-events-none bg-white/95 border border-slate-200 rounded-md px-2.5 py-2 shadow-sm text-[11px] font-mono tabular-nums z-10"
+            className="mt-2 sm:mt-0 sm:absolute sm:top-3 sm:pointer-events-none bg-white/95 border border-slate-200 rounded-lg px-3 py-2 shadow-sm text-[11px] font-mono tabular-nums z-10"
             style={{
-              left:
-                hoverXDb > (xMin + xMax) / 2
-                  ? '12%'
-                  : undefined,
-              right:
-                hoverXDb <= (xMin + xMax) / 2
-                  ? '6%'
-                  : undefined,
+              left: hoverXDb > (xMin + xMax) / 2 ? '11%' : undefined,
+              right: hoverXDb <= (xMin + xMax) / 2 ? '5%' : undefined,
             }}
           >
             <div className="font-semibold text-slate-900 mb-1">
@@ -431,12 +474,15 @@ export function BerSerChart({
                   ? theoreticalErrorRates(id, hoverXDb)
                   : theoreticalErrorRatesFromEsN0(id, hoverXDb);
               return (
-                <div key={id} className="flex items-center gap-2 text-slate-700">
+                <div
+                  key={id}
+                  className="flex items-center gap-2.5 text-slate-700"
+                >
                   <span
-                    className="w-2 h-2 rounded-full inline-block shrink-0"
+                    className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
                     style={{ backgroundColor: MODULATIONS[id].color }}
                   />
-                  <span className="w-12">{id}</span>
+                  <span className="w-12 font-semibold">{id}</span>
                   {showBer && <span>BER {formatRate(r.ber, 2)}</span>}
                   {showSer && (
                     <span className="text-slate-500">
@@ -451,22 +497,22 @@ export function BerSerChart({
       </div>
 
       {/* Legend row */}
-      <div className="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-700">
+      <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-700">
         {modIds.map((id) => (
           <span key={id} className="inline-flex items-center gap-1.5 font-medium">
             <span
-              className="w-3 h-0.5 inline-block"
+              className="w-3.5 h-0.5 rounded inline-block"
               style={{ backgroundColor: MODULATIONS[id].color }}
             />
             {id}
           </span>
         ))}
-        <span className="ml-auto text-[11px] text-slate-400">
+        <span className="sm:ml-auto text-[11px] text-slate-500">
           {showBer && showSer
-            ? 'Solid = BER · Dashed = SER · Circles = Sim BER · Squares = Sim SER'
+            ? 'Solid = BER · Dashed = SER · ● = Sim BER · □ = Sim SER'
             : showBer
-            ? 'Solid = Theory BER · Circles = Simulated BER'
-            : 'Dashed = Theory SER · Squares = Simulated SER'}
+            ? 'Solid = Theory BER · ● = Simulated BER'
+            : 'Dashed = Theory SER · □ = Simulated SER'}
         </span>
       </div>
     </div>

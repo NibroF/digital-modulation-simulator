@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Play, Square, CheckCircle2 } from 'lucide-react';
+import { Play, CheckCircle2 } from 'lucide-react';
 import {
   VALIDATION_CASES,
   formatBerWithBound,
@@ -8,6 +8,7 @@ import {
   theoreticalErrorRates,
 } from '../lib/modulation';
 import { useModWorker } from '../hooks/useModSim';
+import { SimProgressBar } from './SimProgressBar';
 
 interface SimValidationEntry {
   measured: number;
@@ -57,83 +58,88 @@ export function ValidationView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 lg:space-y-6">
       {/* Header Controls */}
-      <section className="bg-white border border-slate-200 rounded-lg p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold text-slate-900">
-            Analytical & Monte Carlo Validation
-          </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Compares hand-calculated benchmarks, exact theoretical equations, and
-            live Web Worker simulation results for three reference points.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
-            <label
-              htmlFor="val-bits"
-              className="text-xs font-medium text-slate-600 whitespace-nowrap"
-            >
-              Bits per test:
-            </label>
-            <select
-              id="val-bits"
-              value={bitsPerTest}
-              onChange={(e) => setBitsPerTest(parseInt(e.target.value, 10))}
-              className="px-2.5 py-1.5 text-xs font-mono border border-slate-200 rounded-md bg-slate-50 text-slate-900"
-            >
-              <option value={200_000}>200,000</option>
-              <option value={500_000}>500,000</option>
-              <option value={1_000_000}>1,000,000</option>
-              <option value={2_000_000}>2,000,000</option>
-              <option value={5_000_000}>5,000,000</option>
-            </select>
+      <section className="dash-card p-5 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold text-slate-900">
+              Analytical & Monte Carlo Validation
+            </h2>
+            <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
+              Compares hand-calculated benchmarks, exact theoretical equations,
+              and live Web Worker simulation results for three reference points.
+            </p>
           </div>
 
-          {worker.running ? (
-            <button
-              type="button"
-              onClick={() => {
-                worker.cancel();
-                setActiveCaseLabel(null);
-              }}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 whitespace-nowrap"
-            >
-              <Square className="w-3.5 h-3.5" />
-              Cancel ({activeCaseLabel ?? 'running'}{' '}
-              {Math.round((worker.progress?.progress ?? 0) * 100)}%)
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void runAllValidations()}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-md bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap"
-            >
-              <Play className="w-3.5 h-3.5" />
-              Run Validation Suite
-            </button>
-          )}
+          <div className="flex flex-wrap items-end gap-3 shrink-0">
+            <div>
+              <label
+                htmlFor="val-bits"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
+                Bits per test
+              </label>
+              <select
+                id="val-bits"
+                value={bitsPerTest}
+                onChange={(e) => setBitsPerTest(parseInt(e.target.value, 10))}
+                className="px-3 py-2 text-xs font-mono border border-slate-200 rounded-lg bg-slate-50 text-slate-900 min-h-[40px]"
+              >
+                <option value={200_000}>200,000</option>
+                <option value={500_000}>500,000</option>
+                <option value={1_000_000}>1,000,000</option>
+                <option value={2_000_000}>2,000,000</option>
+                <option value={5_000_000}>5,000,000</option>
+              </select>
+            </div>
+
+            {!worker.running && (
+              <button
+                type="button"
+                onClick={() => void runAllValidations()}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap min-h-[40px] cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5" />
+                Run Validation Suite
+              </button>
+            )}
+          </div>
         </div>
+
+        <p className="text-[11px] text-slate-500">
+          More bits reduce random Monte Carlo error so simulation aligns closer to
+          theory (1 million bits typically agrees within a few percent).
+        </p>
+
+        {worker.running && (
+          <SimProgressBar
+            label={`Validating ${activeCaseLabel ?? 'reference case'}…`}
+            progress={worker.progress}
+            onCancel={() => {
+              worker.cancel();
+              setActiveCaseLabel(null);
+            }}
+          />
+        )}
       </section>
 
       {/* Main Validation Table */}
-      <section className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <section className="dash-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
+          <table className="w-full text-xs text-left whitespace-nowrap">
             <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4 font-medium">Check Case</th>
-                <th className="py-3 px-4 font-medium text-right">Hand Value</th>
-                <th className="py-3 px-4 font-medium text-right">Theory</th>
-                <th className="py-3 px-4 font-medium text-right">
+                <th className="py-3 px-4 font-semibold">Check Case</th>
+                <th className="py-3 px-4 font-semibold text-right">Hand Value</th>
+                <th className="py-3 px-4 font-semibold text-right">Theory</th>
+                <th className="py-3 px-4 font-semibold text-right">
                   Simulation (Web Worker)
                 </th>
-                <th className="py-3 px-4 font-medium text-right">
+                <th className="py-3 px-4 font-semibold text-right">
                   % Diff (Sim vs Theory)
                 </th>
-                <th className="py-3 px-4 font-medium text-right">
+                <th className="py-3 px-4 font-semibold text-right">
                   Errors / Trials
                 </th>
               </tr>
@@ -204,14 +210,11 @@ export function ValidationView() {
       </section>
 
       {/* Step-by-Step Hand Calculation Derivations */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5">
         {VALIDATION_CASES.map((vc) => (
-          <div
-            key={vc.id}
-            className="bg-white border border-slate-200 rounded-lg p-4 space-y-2"
-          >
+          <div key={vc.id} className="dash-card p-4 sm:p-5 space-y-2.5">
             <h3 className="text-sm font-semibold text-slate-900">{vc.label}</h3>
-            <div className="space-y-1.5 text-[11px] font-mono text-slate-600 leading-relaxed pt-1 border-t border-slate-100">
+            <div className="space-y-1.5 text-[11px] font-mono text-slate-600 leading-relaxed pt-2 border-t border-slate-100">
               {vc.derivation.map((step, i) => (
                 <div key={i}>{step}</div>
               ))}

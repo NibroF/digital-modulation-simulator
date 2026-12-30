@@ -6,6 +6,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Relative base ensures assets and Web Workers resolve on GitHub Pages subpaths
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
