@@ -1,0 +1,6 @@
+{
+  "name": "Digital Modulation Simulator (Group 7)",
+  "description": "In-browser AWGN digital modulation simulator for BPSK, QPSK, 8-PSK, 16-QAM, and 16-PSK with Gray mapping, Web Worker Monte Carlo engine, 8-PSK vs 16-PSK noise sensitivity analysis, comparison modes, cost assumptions, validation checks, and link advisor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
